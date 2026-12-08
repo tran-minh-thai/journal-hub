@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JournalHub — Hệ thống Tổng hợp & Tra cứu Tạp chí Khoa học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tab-active { background-color: #eef2ff; color: #3730a3; font-weight: 600; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">JournalHub</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Tra cứu • Xếp hạng • Tự động cập nhật GitHub</p>
+          </div>
+        </div>
+
+        <!-- Desktop Tabs -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+          <button type="button" data-tab="catalog" class="nav-tab tab-active px-3.5 py-2 rounded-lg text-sm transition flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Danh mục</span>
+          </button>
+          <button type="button" data-tab="compare" class="nav-tab px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <i data-lucide="columns-3" class="w-4 h-4"></i>
+            <span>So sánh</span>
+            <span id="compare-badge" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 font-semibold">0</span>
+          </button>
+          <button type="button" data-tab="analytics" class="nav-tab px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Thống kê</span>
+          </button>
+          <button type="button" data-tab="automation" class="nav-tab px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <i data-lucide="github" class="w-4 h-4"></i>
+            <span>GitHub Auto-Update</span>
+          </button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-open-add" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Thêm tạp chí</span>
+          </button>
+          <button type="button" id="btn-mobile-menu" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100" aria-label="Mở menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobile-nav" class="hidden md:hidden pb-3 pt-1 border-t border-slate-100 flex flex-wrap gap-1.5">
+        <button type="button" data-tab="catalog" class="nav-tab-mobile tab-active px-3 py-1.5 rounded-lg text-xs font-medium">Danh mục</button>
+        <button type="button" data-tab="compare" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100">So sánh (<span id="compare-badge-mobile">0</span>)</button>
+        <button type="button" data-tab="analytics" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100">Thống kê</button>
+        <button type="button" data-tab="automation" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100">GitHub Auto-Update</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Tổng số tạp chí</span>
+          <i data-lucide="library" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpi-total" class="text-2xl font-bold text-slate-900">0</span>
+          <span id="kpi-q1" class="text-xs font-medium text-emerald-600">0 Q1</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Open Access / Hybrid</span>
+          <i data-lucide="unlock" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpi-oa" class="text-2xl font-bold text-slate-900">0</span>
+          <span id="kpi-hybrid" class="text-xs font-medium text-violet-600">0 Hybrid</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Danh sách quan tâm</span>
+          <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpi-saved" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">đã lưu</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Cập nhật dữ liệu</span>
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-teal-500"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpi-updated" class="text-sm font-bold text-slate-900">08/12/2026</span>
+          <span class="text-xs text-teal-600 font-medium">OpenAlex / JCR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: CATALOG -->
+    <section id="view-catalog" class="space-y-5">
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Tìm theo tên tạp chí, ISSN, nhà xuất bản hoặc chủ đề (VD: Data Mining, 0957-4174, Elsevier)..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-quartile" class="px-3 py-2.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none">
+              <option value="ALL">Hạng Q: Tất cả</option>
+              <option value="Q1">Chỉ Q1</option>
+              <option value="Q2">Chỉ Q2</option>
+              <option value="Q3">Chỉ Q3</option>
+              <option value="Q4">Chỉ Q4</option>
+            </select>
+            <select id="filter-access" class="px-3 py-2.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none">
+              <option value="ALL">Mô hình: Tất cả</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Gold OA">Gold Open Access</option>
+              <option value="Diamond OA">Diamond OA (Miễn phí)</option>
+              <option value="Subscription">Subscription</option>
+            </select>
+            <select id="filter-publisher" class="px-3 py-2.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none">
+              <option value="ALL">NXB: Tất cả</option>
+            </select>
+            <select id="sort-by" class="px-3 py-2.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none">
+              <option value="jif_desc">Sắp xếp: JIF cao nhất</option>
+              <option value="sjr_desc">Sắp xếp: SJR cao nhất</option>
+              <option value="desk_asc">Sắp xếp: Desk nhanh nhất</option>
+              <option value="accept_asc">Sắp xếp: Accept nhanh nhất</option>
+              <option value="apc_asc">Sắp xếp: APC thấp nhất</option>
+              <option value="title_asc">Sắp xếp: Tên A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Secondary filter row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-toggle-saved" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>Chỉ xem đã lưu</span>
+            </button>
+            <button type="button" id="btn-toggle-free" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+              <span>Có thể đăng miễn phí (Subscription/Hybrid/Diamond)</span>
+            </button>
+            <button type="button" id="btn-reset-filters" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition">
+              Đặt lại bộ lọc
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="result-count" class="text-xs text-slate-500 font-medium">Hiển thị 0 tạp chí</span>
+            <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+              <button type="button" id="btn-view-grid" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700 flex items-center gap-1">
+                <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i> Thẻ
+              </button>
+              <button type="button" id="btn-view-table" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1">
+                <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Bảng
+              </button>
+            </div>
+            <button type="button" id="btn-export-json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1" title="Xuất file journals.json cho GitHub">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
+            </button>
+            <button type="button" id="btn-export-csv" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1" title="Xuất file CSV">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> CSV
+            </button>
+            <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1 cursor-pointer" title="Nhập file journals.json">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nhập
+              <input type="file" id="input-import-json" accept=".json" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- Table Container -->
+      <div id="catalog-table-wrap" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto scrollbar-thin">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4 font-semibold">Tạp chí & ISSN</th>
+              <th class="py-3 px-3 font-semibold">NXB</th>
+              <th class="py-3 px-3 font-semibold text-center">Hạng</th>
+              <th class="py-3 px-3 font-semibold text-right">JIF</th>
+              <th class="py-3 px-3 font-semibold text-right">SJR</th>
+              <th class="py-3 px-3 font-semibold">Desk / Review / Accept</th>
+              <th class="py-3 px-3 font-semibold">Mô hình & APC</th>
+              <th class="py-3 px-4 font-semibold text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center">
+        <i data-lucide="search-x" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+        <h3 class="text-base font-semibold text-slate-800">Không tìm thấy tạp chí phù hợp</h3>
+        <p class="text-sm text-slate-500 mt-1">Thử nới lỏng bộ lọc hoặc tra cứu thêm tạp chí mới từ OpenAlex API.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARE -->
+    <section id="view-compare" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">So sánh tạp chí song song (tối đa 3)</h2>
+          <p class="text-sm text-slate-500">Chọn nút "So sánh" trên các thẻ tạp chí ở Danh mục để đối chiếu chỉ số, phí APC và liên kết nộp bài.</p>
+        </div>
+        <button type="button" id="btn-clear-compare" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-100">
+          Xóa danh sách so sánh
+        </button>
+      </div>
+      <div id="compare-container" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto"></div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="view-analytics" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tương quan JIF vs. SJR</h3>
+              <p class="text-xs text-slate-500">Phân bố theo mô hình xuất bản (chỉ tính các tạp chí có đủ 2 chỉ số)</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-scatter"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Cơ cấu tạp chí</h3>
+              <p class="text-xs text-slate-500">Phân nhóm theo mô hình xuất bản hoặc nhà xuất bản</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+              <button type="button" id="btn-chart-access" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700">Mô hình</button>
+              <button type="button" id="btn-chart-pub" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600">NXB</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-doughnut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-2">Phân biệt nhanh các mô hình xuất bản (Open / Hybrid / Subscription)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-teal-50 border border-teal-100">
+            <span class="font-bold text-teal-800 block mb-1">Diamond Open Access</span>
+            <p class="text-teal-900/80">Miễn phí hoàn toàn cho cả tác giả (APC = $0) và người đọc. Ví dụ: JMLR.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-100">
+            <span class="font-bold text-amber-800 block mb-1">Gold Open Access</span>
+            <p class="text-amber-900/80">Mọi bài báo đều mở cho người đọc, nhưng tác giả bắt buộc đóng phí APC (thường $1,500–$3,500). Ví dụ: IEEE Access.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-violet-50 border border-violet-100">
+            <span class="font-bold text-violet-800 block mb-1">Hybrid (Linh hoạt)</span>
+            <p class="text-violet-900/80">Tác giả tự chọn: đăng miễn phí theo dạng Subscription, hoặc trả APC nếu muốn bài báo mở (Gold OA). Phổ biến ở Elsevier, Springer, IEEE.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-100 border border-slate-200">
+            <span class="font-bold text-slate-800 block mb-1">Subscription (Truyền thống)</span>
+            <p class="text-slate-700">Tác giả không mất phí đăng bài; người đọc/thư viện trả phí thuê bao để truy cập toàn văn.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GITHUB AUTOMATION & LIVE OPENALEX LOOKUP -->
+    <section id="view-automation" class="hidden space-y-5">
+      <!-- Live OpenAlex Fetcher -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+              Tra cứu & Đồng bộ trực tiếp từ OpenAlex API (CC0, miễn phí)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Nhập ISSN (VD: <code class="bg-slate-100 px-1 rounded">0167-9236</code>) hoặc tên tạp chí để lấy chỉ số mới nhất và thêm ngay vào danh mục.</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="openalex-query" type="text" placeholder="Nhập ISSN (VD: 0167-9236) hoặc tên tạp chí (VD: Decision Support Systems)..."
+            class="flex-1 px-3.5 py-2.5 text-sm rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+          <button type="button" id="btn-openalex-search" class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition flex items-center justify-center gap-2 shrink-0">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span>Tra cứu OpenAlex</span>
+          </button>
+        </div>
+        <div id="openalex-status" class="mt-3 text-xs text-slate-500 hidden"></div>
+        <div id="openalex-results" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Architecture Pipeline -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Kiến trúc tự động cập nhật trên GitHub Pages (0 đồng chi phí vận hành)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-2">1</div>
+            <div class="font-semibold text-slate-900">GitHub Actions Cron</div>
+            <p class="text-slate-600 mt-1">Tự động chạy ngày 01 hàng tháng (hoặc bấm chạy tay bằng <code>workflow_dispatch</code>).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-2">2</div>
+            <div class="font-semibold text-slate-900">Python Fetcher</div>
+            <p class="text-slate-600 mt-1"><code>scripts/update_journals.py</code> gọi OpenAlex API &amp; DOAJ API theo ISSN để cập nhật APC, OA, h-index, 2yr-citedness.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-2">3</div>
+            <div class="font-semibold text-slate-900">Auto-Commit JSON</div>
+            <p class="text-slate-600 mt-1">Nếu dữ liệu có thay đổi, bot tự động commit file <code>data/journals.json</code> mới vào nhánh <code>main</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-2">4</div>
+            <div class="font-semibold text-slate-900">GitHub Pages Live</div>
+            <p class="text-slate-600 mt-1">Trang web tĩnh tự động đọc <code>./data/journals.json</code> mới nhất mỗi khi bạn mở trình duyệt.</p>
+          </div>
+        </div>
+
+        <!-- Code Tabs -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-code-tab="workflow" class="code-tab-btn px-3 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm">.github/workflows/update-journals.yml</button>
+              <button type="button" data-code-tab="python" class="code-tab-btn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-white/60">scripts/update_journals.py</button>
+              <button type="button" data-code-tab="readme" class="code-tab-btn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-white/60">Hướng dẫn Deploy (5 phút)</button>
+            </div>
+            <button type="button" id="btn-copy-code" class="px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Sao chép
+            </button>
+          </div>
+          <pre id="code-preview" class="bg-slate-900 text-slate-100 p-4 text-xs overflow-x-auto scrollbar-thin leading-relaxed max-h-96"></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div id="modal-badges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+          <p id="modal-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-close-detail" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Journal Modal -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <h3 id="add-modal-heading" class="text-base font-bold text-slate-900">Thêm tạp chí vào danh mục</h3>
+        <button type="button" id="btn-close-add" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="add-journal-form" class="p-6 space-y-4 text-sm">
+        <input type="hidden" id="f-id">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên tạp chí *</label>
+            <input id="f-title" type="text" required placeholder="VD: Decision Support Systems" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ISSN *</label>
+            <input id="f-issn" type="text" required placeholder="0167-9236" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nhà xuất bản *</label>
+            <input id="f-publisher" type="text" required placeholder="Elsevier / Springer / IEEE" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hạng Quartile</label>
+            <select id="f-quartile" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none">
+              <option value="Q1">Q1</option>
+              <option value="Q2">Q2</option>
+              <option value="Q3">Q3</option>
+              <option value="Q4">Q4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mô hình xuất bản</label>
+            <select id="f-access" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none">
+              <option value="Hybrid">Hybrid</option>
+              <option value="Gold OA">Gold OA</option>
+              <option value="Diamond OA">Diamond OA</option>
+              <option value="Subscription">Subscription</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">JIF</label>
+            <input id="f-jif" type="number" step="0.01" placeholder="6.7" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">SJR</label>
+            <input id="f-sjr" type="number" step="0.001" placeholder="1.50" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CiteScore</label>
+            <input id="f-citescore" type="number" step="0.1" placeholder="12.4" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">APC (USD)</label>
+            <input id="f-apc" type="number" step="1" placeholder="3200" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Desk (ngày)</label>
+            <input id="f-desk-days" type="number" min="0" step="1" placeholder="5" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Review (ngày)</label>
+            <input id="f-review-days" type="number" min="0" step="1" placeholder="62" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Accept (ngày)</label>
+            <input id="f-accept-days" type="number" min="0" step="1" placeholder="147" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Online (ngày)</label>
+            <input id="f-pub-days" type="number" min="0" step="1" placeholder="7" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Link trang chủ (URL)</label>
+            <input id="f-homepage" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Chỉ mục (cách nhau dấu phẩy)</label>
+            <input id="f-indexing" type="text" value="SCIE, Scopus" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Chủ đề / Từ khóa (cách nhau dấu phẩy)</label>
+          <input id="f-topics" type="text" placeholder="Data Mining, Artificial Intelligence, XAI" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú cá nhân / Thời gian phản biện</label>
+          <textarea id="f-note" rows="2" placeholder="VD: Yêu cầu LaTeX template, phản biện vòng 1 khoảng 2 tháng..." class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-add" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium">Lưu tạp chí</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED INITIAL DATASET (Tool-verified JCR 2025/2026, SCImago, OpenAlex)
+    // =========================================================================
+    const DEFAULT_JOURNALS = [
+      {
+        id: "eswa",
+        title: "Expert Systems with Applications",
+        issn: "0957-4174",
+        eissn: "1873-6793",
+        publisher: "Elsevier",
+        quartile: "Q1",
+        jif: 9.4,
+        sjr: 1.939,
+        citescore: 17.0,
+        h_index: 315,
+        desk_days: 5,
+        review_days: 62,
+        accept_days: 147,
+        pub_days: 7,
+        access_model: "Hybrid",
+        apc_usd: 3500,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Artificial Intelligence", "Data Mining", "Expert Systems", "Optimization"],
+        homepage: "https://www.journals.elsevier.com/expert-systems-with-applications",
+        review_note: "Median submission-to-acceptance ~88 ngày (publisher-reported); Q1 ở cả 3 danh mục Scopus."
+      },
+      {
+        id: "tkde",
+        title: "IEEE Transactions on Knowledge and Data Engineering",
+        issn: "1041-4347",
+        eissn: "1558-2191",
+        publisher: "IEEE",
+        quartile: "Q1",
+        jif: 11.6,
+        sjr: 3.025,
+        citescore: null,
+        h_index: 233,
+        desk_days: null,
+        review_days: null,
+        accept_days: null,
+        pub_days: null,
+        access_model: "Hybrid",
+        apc_usd: null,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Knowledge Engineering", "Data Mining", "Database Systems", "Big Data"],
+        homepage: "https://www.computer.org/tkde",
+        review_note: "Tạp chí hàng đầu của IEEE Computer Society; Regular paper tối đa 14 trang 2 cột (IEEE CS template)."
+      },
+      {
+        id: "eaai",
+        title: "Engineering Applications of Artificial Intelligence",
+        issn: "0952-1976",
+        eissn: "",
+        publisher: "Elsevier",
+        quartile: "Q1",
+        jif: 9.0,
+        sjr: 1.782,
+        citescore: null,
+        h_index: 169,
+        desk_days: 27,
+        review_days: 85,
+        accept_days: 207,
+        pub_days: 11,
+        access_model: "Hybrid",
+        apc_usd: null,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Artificial Intelligence", "Control & Systems", "Industrial AI"],
+        homepage: "",
+        review_note: "Q1 tại AI, Control & Systems Engineering và Electrical & Electronic Engineering."
+      },
+      {
+        id: "kbs",
+        title: "Knowledge-Based Systems",
+        issn: "0950-7051",
+        eissn: "",
+        publisher: "Elsevier",
+        quartile: "Q1",
+        jif: 8.0,
+        sjr: 1.753,
+        citescore: null,
+        h_index: null,
+        desk_days: 7,
+        review_days: 58,
+        accept_days: 165,
+        pub_days: 5,
+        access_model: "Hybrid",
+        apc_usd: 3430,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Knowledge Engineering", "Artificial Intelligence", "Decision Systems"],
+        homepage: "",
+        review_note: "Single-anonymized peer review; chọn Subscription (miễn phí tác giả) hoặc Gold OA ($3,430)."
+      },
+      {
+        id: "asoc",
+        title: "Applied Soft Computing",
+        issn: "1568-4946",
+        eissn: "",
+        publisher: "Elsevier",
+        quartile: "Q1",
+        jif: 7.8,
+        sjr: 1.456,
+        citescore: null,
+        h_index: null,
+        desk_days: null,
+        review_days: null,
+        accept_days: null,
+        pub_days: null,
+        access_model: "Hybrid",
+        apc_usd: 3730,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Soft Computing", "Evolutionary Algorithms", "Machine Learning"],
+        homepage: "",
+        review_note: "Tạp chí uy tín về Soft Computing, tối ưu hóa và thuật toán học máy ứng dụng."
+      },
+      {
+        id: "jmlr",
+        title: "Journal of Machine Learning Research",
+        issn: "1532-4435",
+        eissn: "1533-7928",
+        publisher: "Microtome Publishing",
+        quartile: "Q1",
+        jif: 6.8,
+        sjr: 1.997,
+        citescore: null,
+        h_index: 132,
+        desk_days: null,
+        review_days: null,
+        accept_days: null,
+        pub_days: null,
+        access_model: "Diamond OA",
+        apc_usd: 0,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Machine Learning", "Artificial Intelligence", "Statistical Learning"],
+        homepage: "https://www.jmlr.org/",
+        review_note: "Diamond Open Access — miễn phí hoàn toàn cho cả tác giả ($0 APC) và người đọc."
+      },
+      {
+        id: "ins",
+        title: "Information Sciences",
+        issn: "0020-0255",
+        eissn: "1872-6291",
+        publisher: "Elsevier",
+        quartile: "Q1",
+        jif: 6.0,
+        sjr: 1.507,
+        citescore: 14.6,
+        h_index: 255,
+        desk_days: null,
+        review_days: null,
+        accept_days: null,
+        pub_days: 9,
+        access_model: "Hybrid",
+        apc_usd: null,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Information Systems", "Data Mining", "Artificial Intelligence", "Theoretical CS"],
+        homepage: "",
+        review_note: "Q1 ở 6 danh mục Scopus (AI, CS Applications, Information Systems, Software...)."
+      },
+      {
+        id: "dmkd",
+        title: "Data Mining and Knowledge Discovery",
+        issn: "1384-5810",
+        eissn: "1573-756X",
+        publisher: "Springer",
+        quartile: "Q1",
+        jif: 5.5,
+        sjr: 1.200,
+        citescore: 9.7,
+        h_index: 131,
+        desk_days: null,
+        review_days: null,
+        accept_days: 273,
+        pub_days: null,
+        access_model: "Hybrid",
+        apc_usd: 3190,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Data Mining", "Knowledge Discovery", "Pattern Mining", "Information Systems"],
+        homepage: "",
+        review_note: "Chuyên sâu về khai phá dữ liệu (DMKD); hỗ trợ chuẩn LaTeX template của Springer."
+      },
+      {
+        id: "ieee-access",
+        title: "IEEE Access",
+        issn: "2169-3536",
+        eissn: "2169-3536",
+        publisher: "IEEE",
+        quartile: "Q1",
+        jif: 4.2,
+        sjr: null,
+        citescore: 9.3,
+        h_index: null,
+        desk_days: null,
+        review_days: 28,
+        accept_days: 28,
+        pub_days: 3,
+        access_model: "Gold OA",
+        apc_usd: 2075,
+        indexing: ["SCIE", "Scopus", "DOAJ"],
+        topics: ["Multidisciplinary Engineering", "Computer Science", "Artificial Intelligence"],
+        homepage: "https://ieeeaccess.ieee.org/",
+        review_note: "Tạp chí đa ngành hoàn toàn Open Access (Gold OA), xuất bản liên tục."
+      },
+      {
+        id: "kais",
+        title: "Knowledge and Information Systems",
+        issn: "0219-1377",
+        eissn: "0219-3116",
+        publisher: "Springer",
+        quartile: "Q1",
+        jif: 3.6,
+        sjr: 0.869,
+        citescore: 7.1,
+        h_index: 106,
+        desk_days: null,
+        review_days: null,
+        accept_days: null,
+        pub_days: null,
+        access_model: "Hybrid",
+        apc_usd: null,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Data Mining", "Information Systems", "Machine Learning", "Information Retrieval"],
+        homepage: "https://www.springer.com/journal/10115",
+        review_note: "Q1 ở Information Systems và Q2 ở Artificial Intelligence (KAIS)."
+      },
+      {
+        id: "apin",
+        title: "Applied Intelligence",
+        issn: "0924-669X",
+        eissn: "1573-7497",
+        publisher: "Springer",
+        quartile: "Q2",
+        jif: 3.5,
+        sjr: 0.889,
+        citescore: null,
+        h_index: 119,
+        desk_days: 45,
+        review_days: null,
+        accept_days: 247,
+        pub_days: 27,
+        access_model: "Hybrid",
+        apc_usd: 3190,
+        indexing: ["SCIE", "Scopus"],
+        topics: ["Artificial Intelligence", "Data Mining", "Pattern Recognition", "Neural Networks"],
+        homepage: "https://www.springer.com/journal/10489",
+        review_note: "Q2 Scopus trong Artificial Intelligence; phù hợp nghiên cứu AI ứng dụng & khai phá dữ liệu."
+      }
+    ];
+
+    // =========================================================================
+    // 2. GITHUB AUTOMATION CODE SNIPPETS
+    // =========================================================================
+    const CODE_SNIPPETS = {
+      workflow: `name: Auto Update Journal Metrics
+
+on:
+  schedule:
+    # Chạy tự động lúc 02:00 UTC ngày 01 hàng tháng
+    - cron: '0 2 1 * *'
+  workflow_dispatch: # Cho phép bấm chạy thủ công bất kỳ lúc nào
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run OpenAlex & DOAJ updater
+        run: python scripts/update_journals.py
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name "JournalHub Bot"
+          git config user.email "actions@github.com"
+          if [[ -n $(git status -s data/journals.json) ]]; then
+            git add data/journals.json
+            git commit -m "chore(data): auto-update journal metrics ($(date +%Y-%m-%d))"
+            git push
+          else
+            echo "No updates detected."
+          fi`,
+
+      python: `#!/usr/bin/env python3
+"""
+Tự động cập nhật dữ liệu tạp chí từ OpenAlex API (CC0) & DOAJ API.
+Không cần cài thư viện ngoài (chỉ dùng Python standard library).
+"""
+import json
+import time
+import urllib.request
+import urllib.error
+from datetime import datetime, timezone
+from pathlib import Path
+
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "journals.json"
+USER_AGENT = "JournalHubBot/1.0 (https://github.com/; mailto:researcher@example.com)"
+
+
+def fetch_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print(f"  [WARN] Không thể tải {url}: {exc}")
+        return None
+
+
+def main():
+    payload = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    journals = payload.get("journals", [])
+
+    for j in journals:
+        issn = (j.get("issn") or "").strip()
+        if not issn:
+            continue
+        print(f"Đang cập nhật: {j['title']} (ISSN: {issn})")
+
+        oa = fetch_json(f"https://api.openalex.org/sources/issn:{issn}")
+        if oa:
+            stats = oa.get("summary_stats") or {}
+            if stats.get("h_index"):
+                j["h_index"] = stats["h_index"]
+            if stats.get("2yr_mean_citedness") is not None:
+                j["openalex_2yr_citedness"] = round(stats["2yr_mean_citedness"], 2)
+            if oa.get("apc_usd") is not None:
+                j["apc_usd"] = oa["apc_usd"]
+            if oa.get("homepage_url") and not j.get("homepage"):
+                j["homepage"] = oa["homepage_url"]
+            if oa.get("is_in_doaj") and "DOAJ" not in j.get("indexing", []):
+                j.setdefault("indexing", []).append("DOAJ")
+            if oa.get("is_oa"):
+                j["access_model"] = "Diamond OA" if oa.get("apc_usd") == 0 else "Gold OA"
+
+        time.sleep(0.25)  # Polite rate limit
+
+    payload["last_updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    DATA_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(f"Hoàn tất cập nhật {len(journals)} tạp chí.")
+
+
+if __name__ == "__main__":
+    main()`,
+
+      readme: `# Hướng dẫn triển khai JournalHub lên GitHub Pages (5 phút)
+
+## Bước 1: Tạo Repository trên GitHub
+1. Đăng nhập GitHub và tạo một repo mới (ví dụ: \`journal-hub\`, chế độ Public).
+2. Giải nén gói \`journal-hub-github.zip\` (đính kèm bên cạnh) và đẩy toàn bộ thư mục lên repo:
+   - \`index.html\`
+   - \`data/journals.json\`
+   - \`scripts/update_journals.py\`
+   - \`.github/workflows/update-journals.yml\`
+
+## Bước 2: Bật GitHub Pages
+1. Vào **Settings → Pages**.
+2. Ở mục **Build and deployment**, chọn Source = \`Deploy from a branch\`, Branch = \`main\` và folder = \`/ (root)\`.
+3. Nhấn **Save**. Sau 1–2 phút, trang web sẽ hoạt động tại:
+   \`https://<ten-github-cua-ban>.github.io/journal-hub/\`
+
+## Bước 3: Bật quyền tự động cập nhật cho GitHub Actions
+1. Vào **Settings → Actions → General → Workflow permissions**.
+2. Chọn **Read and write permissions** → Nhấn **Save**.
+3. Vào tab **Actions** → chọn **Auto Update Journal Metrics** → bấm **Run workflow** để kiểm tra ngay.
+
+## Bước 4: Thêm tạp chí mới rất nhanh
+- Chỉ cần thêm đối tượng mới (tối thiểu \`title\` và \`issn\`) vào \`data/journals.json\` (hoặc dùng nút **Xuất JSON** ngay trên giao diện web rồi thay thế file \`data/journals.json\` trên GitHub).
+- GitHub Actions sẽ tự động điền và cập nhật các chỉ số từ OpenAlex API định kỳ mỗi tháng!`
+    };
+
+    // =========================================================================
+    // 3. APP STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY_JOURNALS = "journalhub_data_v1";
+    const STORAGE_KEY_SAVED = "journalhub_saved_v1";
+
+    const state = {
+      journals: [],
+      savedIds: new Set(),
+      compareIds: [],
+      activeTab: "catalog",
+      viewMode: "grid",
+      search: "",
+      quartile: "ALL",
+      access: "ALL",
+      publisher: "ALL",
+      sortBy: "jif_desc",
+      onlySaved: false,
+      onlyFreeOption: false,
+      chartDoughnutMode: "access",
+      codeTab: "workflow",
+      lastUpdated: "08/12/2026"
+    };
+
+    let scatterChartInstance = null;
+    let doughnutChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_JOURNALS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const defById = Object.fromEntries(DEFAULT_JOURNALS.map(d => [d.id, d]));
+          state.journals = parsed.map(j => {
+            const def = defById[j.id];
+            if (!def) return j;
+            return {
+              ...j,
+              desk_days: j.desk_days !== undefined ? j.desk_days : def.desk_days,
+              review_days: j.review_days !== undefined ? j.review_days : def.review_days,
+              accept_days: j.accept_days !== undefined ? j.accept_days : def.accept_days,
+              pub_days: j.pub_days !== undefined ? j.pub_days : def.pub_days
+            };
+          });
+        } else {
+          state.journals = JSON.parse(JSON.stringify(DEFAULT_JOURNALS));
+        }
+      } catch (e) {
+        state.journals = JSON.parse(JSON.stringify(DEFAULT_JOURNALS));
+      }
+      try {
+        const rawSaved = localStorage.getItem(STORAGE_KEY_SAVED);
+        state.savedIds = new Set(rawSaved ? JSON.parse(rawSaved) : ["eswa", "ins", "dmkd"]);
+      } catch (e) {
+        state.savedIds = new Set(["eswa", "ins", "dmkd"]);
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_JOURNALS, JSON.stringify(state.journals));
+        localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify([...state.savedIds]));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS & BADGE STYLES
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getQuartileBadge(q) {
+      const map = {
+        Q1: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        Q2: "bg-sky-50 text-sky-700 border-sky-200",
+        Q3: "bg-amber-50 text-amber-700 border-amber-200",
+        Q4: "bg-slate-100 text-slate-600 border-slate-200"
+      };
+      return map[q] || "bg-slate-100 text-slate-600 border-slate-200";
+    }
+
+    function getAccessBadge(model) {
+      const map = {
+        "Diamond OA": "bg-teal-50 text-teal-700 border-teal-200",
+        "Gold OA": "bg-amber-50 text-amber-700 border-amber-200",
+        "Hybrid": "bg-violet-50 text-violet-700 border-violet-200",
+        "Subscription": "bg-slate-100 text-slate-700 border-slate-200"
+      };
+      return map[model] || "bg-slate-100 text-slate-700 border-slate-200";
+    }
+
+    function formatDays(val) {
+      return (val !== null && val !== undefined && val !== "") ? `${val} ngày` : "—";
+    }
+
+    function formatDaysShort(val) {
+      return (val !== null && val !== undefined && val !== "") ? `${val}d` : "—";
+    }
+
+    function formatApc(apc, model) {
+      if (model === "Diamond OA" || apc === 0) return "$0 (Miễn phí)";
+      if (model === "Subscription") return "Miễn phí tác giả";
+      if (apc === null || apc === undefined || apc === "") return "Xem trang NXB";
+      const val = "$" + Number(apc).toLocaleString("en-US");
+      return model === "Hybrid" ? `${val} (tùy chọn OA)` : val;
+    }
+
+    function getPortalLinks(j) {
+      const cleanIssn = encodeURIComponent(j.issn || j.title);
+      return {
+        scimago: `https://www.scimagojr.com/journalsearch.php?q=${cleanIssn}`,
+        mjl: `https://mjl.clarivate.com/search-results`,
+        openalex: `https://openalex.org/sources?search=${cleanIssn}`
+      };
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-600" : type === "error" ? "bg-rose-600" : "bg-slate-800";
+      el.className = `${bg} text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition opacity-0 translate-y-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove("opacity-0", "translate-y-2");
+      });
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. FILTERING, SORTING & RENDERING
+    // =========================================================================
+    function populatePublisherFilter() {
+      const sel = document.getElementById("filter-publisher");
+      const current = sel.value;
+      const pubs = [...new Set(state.journals.map(j => j.publisher).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">NXB: Tất cả (${pubs.length})</option>` +
+        pubs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (pubs.includes(current)) sel.value = current;
+    }
+
+    function getFilteredJournals() {
+      const q = state.search.trim().toLowerCase();
+      let list = state.journals.filter(j => {
+        if (state.quartile !== "ALL" && j.quartile !== state.quartile) return false;
+        if (state.access !== "ALL" && j.access_model !== state.access) return false;
+        if (state.publisher !== "ALL" && j.publisher !== state.publisher) return false;
+        if (state.onlySaved && !state.savedIds.has(j.id)) return false;
+        if (state.onlyFreeOption && !["Hybrid", "Subscription", "Diamond OA"].includes(j.access_model)) return false;
+        if (q) {
+          const hay = [
+            j.title, j.issn, j.eissn, j.publisher, j.access_model, j.quartile,
+            ...(j.topics || []), ...(j.indexing || []), j.review_note
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sortBy === "jif_desc") return (b.jif ?? -1) - (a.jif ?? -1);
+        if (state.sortBy === "sjr_desc") return (b.sjr ?? -1) - (a.sjr ?? -1);
+        if (state.sortBy === "desk_asc") return (a.desk_days ?? 999999) - (b.desk_days ?? 999999);
+        if (state.sortBy === "accept_asc") return (a.accept_days ?? 999999) - (b.accept_days ?? 999999);
+        if (state.sortBy === "apc_asc") {
+          const apcA = a.access_model === "Diamond OA" || a.access_model === "Subscription" ? 0 : (a.apc_usd ?? 999999);
+          const apcB = b.access_model === "Diamond OA" || b.access_model === "Subscription" ? 0 : (b.apc_usd ?? 999999);
+          return apcA - apcB;
+        }
+        return a.title.localeCompare(b.title);
+      });
+      return list;
+    }
+
+    function updateKPIs() {
+      const total = state.journals.length;
+      const q1 = state.journals.filter(j => j.quartile === "Q1").length;
+      const oa = state.journals.filter(j => j.access_model === "Gold OA" || j.access_model === "Diamond OA").length;
+      const hybrid = state.journals.filter(j => j.access_model === "Hybrid").length;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-q1").textContent = `${q1} Q1`;
+      document.getElementById("kpi-oa").textContent = oa;
+      document.getElementById("kpi-hybrid").textContent = `${hybrid} Hybrid`;
+      document.getElementById("kpi-saved").textContent = state.savedIds.size;
+      document.getElementById("kpi-updated").textContent = state.lastUpdated;
+
+      document.getElementById("compare-badge").textContent = state.compareIds.length;
+      document.getElementById("compare-badge-mobile").textContent = state.compareIds.length;
+    }
+
+    function renderCatalog() {
+      const filtered = getFilteredJournals();
+      document.getElementById("result-count").textContent = `Hiển thị ${filtered.length} / ${state.journals.length} tạp chí`;
+
+      const grid = document.getElementById("catalog-grid");
+      const tableWrap = document.getElementById("catalog-table-wrap");
+      const tbody = document.getElementById("catalog-table-body");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        tableWrap.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      if (state.viewMode === "grid") {
+        grid.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+        grid.innerHTML = filtered.map(j => {
+          const isSaved = state.savedIds.has(j.id);
+          const isCompared = state.compareIds.includes(j.id);
+          const links = getPortalLinks(j);
+          return `
+            <article class="bg-white rounded-xl border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 text-xs font-bold rounded-md border ${getQuartileBadge(j.quartile)}">${escapeHtml(j.quartile)}</span>
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-md border ${getAccessBadge(j.access_model)}">${escapeHtml(j.access_model)}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-action="save" data-id="${escapeHtml(j.id)}" class="p-1.5 rounded-lg border ${isSaved ? 'bg-rose-50 border-rose-200 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'} transition" title="Lưu vào danh sách quan tâm">
+                      <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                    </button>
+                    <button type="button" data-action="compare" data-id="${escapeHtml(j.id)}" class="px-2 py-1 rounded-lg text-xs font-medium border ${isCompared ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'} transition" title="So sánh tạp chí">
+                      ${isCompared ? 'Đã chọn' : 'So sánh'}
+                    </button>
+                  </div>
+                </div>
+
+                <h3 class="mt-2.5 text-base font-bold text-slate-900 leading-snug cursor-pointer hover:text-indigo-700" data-action="detail" data-id="${escapeHtml(j.id)}">
+                  ${escapeHtml(j.title)}
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(j.publisher)} • ISSN: <span class="font-mono text-slate-700">${escapeHtml(j.issn)}</span></p>
+
+                <!-- Metrics Row -->
+                <div class="grid grid-cols-3 gap-2 mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
+                  <div>
+                    <div class="text-[10px] uppercase text-slate-500 font-medium">JIF</div>
+                    <div class="text-sm font-bold text-slate-900">${j.jif !== null && j.jif !== undefined ? j.jif.toFixed(1) : '—'}</div>
+                  </div>
+                  <div class="border-x border-slate-200">
+                    <div class="text-[10px] uppercase text-slate-500 font-medium">SJR</div>
+                    <div class="text-sm font-bold text-slate-900">${j.sjr !== null && j.sjr !== undefined ? j.sjr.toFixed(3) : '—'}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] uppercase text-slate-500 font-medium">CiteScore</div>
+                    <div class="text-sm font-bold text-slate-900">${j.citescore !== null && j.citescore !== undefined ? j.citescore.toFixed(1) : '—'}</div>
+                  </div>
+                </div>
+
+                <!-- Turnaround Timeline Row (Desk / Review / Accept / Online) -->
+                <div class="grid grid-cols-4 gap-1.5 mt-2 px-2 py-2 rounded-lg bg-indigo-50/50 border border-indigo-100/80 text-center">
+                  <div>
+                    <div class="text-[10px] text-slate-500">Desk</div>
+                    <div class="text-xs font-bold ${j.desk_days != null && j.desk_days <= 14 ? 'text-emerald-700' : 'text-slate-800'}">${formatDaysShort(j.desk_days)}</div>
+                  </div>
+                  <div class="border-l border-indigo-100">
+                    <div class="text-[10px] text-slate-500">Review</div>
+                    <div class="text-xs font-bold text-slate-800">${formatDaysShort(j.review_days)}</div>
+                  </div>
+                  <div class="border-l border-indigo-100">
+                    <div class="text-[10px] text-slate-500">Accept</div>
+                    <div class="text-xs font-bold text-slate-800">${formatDaysShort(j.accept_days)}</div>
+                  </div>
+                  <div class="border-l border-indigo-100">
+                    <div class="text-[10px] text-slate-500">Online</div>
+                    <div class="text-xs font-bold text-slate-800">${formatDaysShort(j.pub_days)}</div>
+                  </div>
+                </div>
+
+                <!-- APC & Indexing -->
+                <div class="mt-3 flex items-center justify-between text-xs">
+                  <span class="text-slate-500">Phí APC:</span>
+                  <span class="font-semibold text-slate-800">${escapeHtml(formatApc(j.apc_usd, j.access_model))}</span>
+                </div>
+
+                <div class="mt-2.5 flex flex-wrap gap-1">
+                  ${(j.topics || []).slice(0, 3).map(t => `<span class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">${escapeHtml(t)}</span>`).join("")}
+                </div>
+              </div>
+
+              <!-- Footer Quick Links -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  ${j.homepage ? `<a href="${escapeHtml(j.homepage)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium inline-flex items-center gap-1">Trang chủ <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                  <a href="${links.scimago}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-indigo-600 hover:underline">SCImago</a>
+                  <a href="${links.openalex}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-indigo-600 hover:underline">OpenAlex</a>
+                </div>
+                <button type="button" data-action="detail" data-id="${escapeHtml(j.id)}" class="text-indigo-700 font-semibold hover:underline">Chi tiết →</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } else {
+        grid.classList.add("hidden");
+        tableWrap.classList.remove("hidden");
+        tbody.innerHTML = filtered.map(j => {
+          const isSaved = state.savedIds.has(j.id);
+          const isCompared = state.compareIds.includes(j.id);
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900 cursor-pointer hover:text-indigo-700" data-action="detail" data-id="${escapeHtml(j.id)}">${escapeHtml(j.title)}</div>
+                <div class="text-xs text-slate-500 font-mono">ISSN: ${escapeHtml(j.issn)} • ${(j.indexing || []).join(", ")}</div>
+              </td>
+              <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(j.publisher)}</td>
+              <td class="py-3 px-3 text-center">
+                <span class="px-2 py-0.5 text-xs font-bold rounded-md border ${getQuartileBadge(j.quartile)}">${escapeHtml(j.quartile)}</span>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold text-slate-900">${j.jif ?? '—'}</td>
+              <td class="py-3 px-3 text-right text-slate-700">${j.sjr !== null && j.sjr !== undefined ? j.sjr.toFixed(3) : '—'}</td>
+              <td class="py-3 px-3 text-xs whitespace-nowrap">
+                <span class="font-semibold ${j.desk_days != null && j.desk_days <= 14 ? 'text-emerald-700' : 'text-slate-700'}" title="Desk">${formatDaysShort(j.desk_days)}</span>
+                <span class="text-slate-300 mx-0.5">/</span>
+                <span class="text-slate-700" title="Review">${formatDaysShort(j.review_days)}</span>
+                <span class="text-slate-300 mx-0.5">/</span>
+                <span class="font-semibold text-slate-900" title="Accept">${formatDaysShort(j.accept_days)}</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="px-2 py-0.5 text-xs font-medium rounded-md border ${getAccessBadge(j.access_model)}">${escapeHtml(j.access_model)}</span>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatApc(j.apc_usd, j.access_model))}</div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" data-action="save" data-id="${escapeHtml(j.id)}" class="p-1.5 rounded-lg border ${isSaved ? 'bg-rose-50 border-rose-200 text-rose-600' : 'border-slate-200 text-slate-400'} mr-1">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                </button>
+                <button type="button" data-action="compare" data-id="${escapeHtml(j.id)}" class="px-2 py-1 rounded-lg text-xs font-medium border ${isCompared ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600'}">
+                  ${isCompared ? 'Đã chọn' : 'So sánh'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCompare() {
+      const container = document.getElementById("compare-container");
+      const items = state.compareIds.map(id => state.journals.find(j => j.id === id)).filter(Boolean);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center">
+            <i data-lucide="columns-3" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+            <p class="text-sm font-medium text-slate-700">Chưa có tạp chí nào trong bảng so sánh.</p>
+            <p class="text-xs text-slate-500 mt-1">Quay lại tab Danh mục và nhấn nút <strong>So sánh</strong> ở tối đa 3 tạp chí.</p>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const rows = [
+        { label: "Nhà xuất bản", render: j => escapeHtml(j.publisher) },
+        { label: "ISSN / eISSN", render: j => `<span class="font-mono text-xs">${escapeHtml(j.issn)}${j.eissn ? ' / ' + escapeHtml(j.eissn) : ''}</span>` },
+        { label: "Xếp hạng Quartile", render: j => `<span class="px-2 py-0.5 text-xs font-bold rounded-md border ${getQuartileBadge(j.quartile)}">${escapeHtml(j.quartile)}</span>` },
+        { label: "Impact Factor (JIF)", render: j => `<span class="font-bold text-slate-900">${j.jif ?? '—'}</span>` },
+        { label: "SJR (SCImago)", render: j => j.sjr !== null && j.sjr !== undefined ? j.sjr.toFixed(3) : '—' },
+        { label: "CiteScore (Scopus)", render: j => j.citescore ?? '—' },
+        { label: "h-index", render: j => j.h_index ?? '—' },
+        { label: "Desk (Quyết định sơ bộ)", render: j => `<span class="font-semibold ${j.desk_days != null && j.desk_days <= 14 ? 'text-emerald-700' : 'text-slate-800'}">${formatDays(j.desk_days)}</span>` },
+        { label: "Review (Phản biện)", render: j => formatDays(j.review_days) },
+        { label: "Accept (Nộp → Chấp nhận)", render: j => `<span class="font-semibold text-slate-900">${formatDays(j.accept_days)}</span>` },
+        { label: "Online (Chấp nhận → Đăng)", render: j => formatDays(j.pub_days) },
+        { label: "Mô hình xuất bản", render: j => `<span class="px-2 py-0.5 text-xs font-medium rounded-md border ${getAccessBadge(j.access_model)}">${escapeHtml(j.access_model)}</span>` },
+        { label: "Phí xuất bản (APC)", render: j => `<span class="font-semibold">${escapeHtml(formatApc(j.apc_usd, j.access_model))}</span>` },
+        { label: "Chỉ mục (Indexing)", render: j => (j.indexing || []).join(", ") },
+        { label: "Chủ đề chính", render: j => (j.topics || []).join(", ") },
+        { label: "Ghi chú", render: j => `<span class="text-xs text-slate-600">${escapeHtml(j.review_note || '—')}</span>` },
+        {
+          label: "Liên kết nhanh",
+          render: j => {
+            const links = getPortalLinks(j);
+            return `<div class="flex flex-wrap gap-2 text-xs">
+              ${j.homepage ? `<a href="${escapeHtml(j.homepage)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-medium hover:underline">Trang chủ</a>` : ''}
+              <a href="${links.scimago}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">SCImago</a>
+              <a href="${links.mjl}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">MJL</a>
+              <a href="${links.openalex}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">OpenAlex</a>
+            </div>`;
+          }
+        }
+      ];
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200">
+              <th class="py-3.5 px-4 text-xs font-semibold uppercase text-slate-500 w-44">Tiêu chí</th>
+              ${items.map(j => `
+                <th class="py-3.5 px-4 align-top min-w-[200px]">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-bold text-slate-900">${escapeHtml(j.title)}</span>
+                    <button type="button" data-action="compare" data-id="${escapeHtml(j.id)}" class="text-slate-400 hover:text-rose-600 p-0.5" title="Bỏ khỏi so sánh">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </th>
+              `).join("")}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rows.map(r => `
+              <tr>
+                <td class="py-3 px-4 text-xs font-semibold text-slate-500 bg-slate-50/50">${r.label}</td>
+                ${items.map(j => `<td class="py-3 px-4 align-top">${r.render(j)}</td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      // 1. Scatter JIF vs SJR
+      const scatterCtx = document.getElementById("chart-scatter");
+      if (scatterChartInstance) scatterChartInstance.destroy();
+
+      const colorMap = {
+        "Hybrid": "#7c3aed",
+        "Gold OA": "#d97706",
+        "Diamond OA": "#0d9488",
+        "Subscription": "#475569"
+      };
+      const models = ["Hybrid", "Gold OA", "Diamond OA", "Subscription"];
+      const datasets = models.map(m => ({
+        label: m,
+        data: state.journals
+          .filter(j => j.access_model === m && j.jif !== null && j.sjr !== null)
+          .map(j => ({ x: j.sjr, y: j.jif, title: j.title, q: j.quartile })),
+        backgroundColor: colorMap[m],
+        pointRadius: 7,
+        pointHoverRadius: 9
+      })).filter(d => d.data.length > 0);
+
+      scatterChartInstance = new Chart(scatterCtx, {
+        type: "scatter",
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const p = ctx.raw;
+                  return `${p.title} (${p.q}) — JIF: ${p.y}, SJR: ${p.x}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "SJR (SCImago)", font: { size: 11 } } },
+            y: { title: { display: true, text: "Impact Factor (JIF)", font: { size: 11 } }, beginAtZero: true }
+          }
+        }
+      });
+
+      // 2. Doughnut
+      const doughCtx = document.getElementById("chart-doughnut");
+      if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+      const counts = {};
+      state.journals.forEach(j => {
+        const key = state.chartDoughnutMode === "access" ? j.access_model : j.publisher;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const labels = Object.keys(counts);
+      const values = Object.values(counts);
+      const palette = ["#4f46e5", "#0d9488", "#d97706", "#7c3aed", "#0284c7", "#e11d48", "#64748b"];
+
+      doughnutChartInstance = new Chart(doughCtx, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: labels.map((l, idx) => state.chartDoughnutMode === "access" ? (colorMap[l] || palette[idx % palette.length]) : palette[idx % palette.length]),
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. DETAIL & ADD/EDIT MODALS
+    // =========================================================================
+    function openDetailModal(id) {
+      const j = state.journals.find(item => item.id === id);
+      if (!j) return;
+      const links = getPortalLinks(j);
+
+      document.getElementById("modal-badges").innerHTML = `
+        <span class="px-2 py-0.5 text-xs font-bold rounded-md border ${getQuartileBadge(j.quartile)}">${escapeHtml(j.quartile)}</span>
+        <span class="px-2 py-0.5 text-xs font-medium rounded-md border ${getAccessBadge(j.access_model)}">${escapeHtml(j.access_model)}</span>
+        ${(j.indexing || []).map(idx => `<span class="px-2 py-0.5 text-xs rounded-md bg-slate-100 text-slate-700 font-medium">${escapeHtml(idx)}</span>`).join("")}
+      `;
+      document.getElementById("modal-title").textContent = j.title;
+      document.getElementById("modal-sub").textContent = `${j.publisher} • ISSN: ${j.issn}${j.eissn ? ' • eISSN: ' + j.eissn : ''}`;
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">JIF</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">${j.jif ?? '—'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">SJR</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">${j.sjr !== null && j.sjr !== undefined ? j.sjr.toFixed(3) : '—'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">CiteScore</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">${j.citescore ?? '—'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">h-index</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">${j.h_index ?? '—'}</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase text-slate-500 mb-2">Thời gian xử lý bài báo (số ngày trung vị / NXB công bố)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="text-[11px] text-emerald-700 font-medium">Desk (First Decision)</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${formatDays(j.desk_days)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
+              <div class="text-[11px] text-sky-700 font-medium">Review (Phản biện)</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${formatDays(j.review_days)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-violet-50/70 border border-violet-100">
+              <div class="text-[11px] text-violet-700 font-medium">Accept (Tổng thời gian)</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${formatDays(j.accept_days)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="text-[11px] text-amber-700 font-medium">Online (Sau Accept)</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${formatDays(j.pub_days)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 text-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs text-indigo-700 font-semibold block">Chính sách xuất bản &amp; APC</span>
+            <span class="font-bold text-slate-900">${escapeHtml(j.access_model)} — ${escapeHtml(formatApc(j.apc_usd, j.access_model))}</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${j.homepage ? `<a href="${escapeHtml(j.homepage)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 inline-flex items-center gap-1">Trang chủ tạp chí <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+            <a href="${links.scimago}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">Kiểm tra SCImago</a>
+            <a href="${links.mjl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">Clarivate MJL</a>
+            <a href="${links.openalex}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">OpenAlex</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase text-slate-500 mb-1.5">Chủ đề nghiên cứu</h4>
+          <div class="flex flex-wrap gap-1.5">
+            ${(j.topics || []).map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(t)}</span>`).join("")}
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1.5">Ghi chú cá nhân (tự động lưu)</label>
+          <textarea id="detail-note-input" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 outline-none">${escapeHtml(j.review_note || "")}</textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <button type="button" id="btn-delete-journal" class="text-xs text-rose-600 hover:underline font-medium">Xóa tạp chí này</button>
+            <div class="flex gap-2">
+              <button type="button" id="btn-edit-journal" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Chỉnh sửa đầy đủ</button>
+              <button type="button" id="btn-save-note" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">Lưu ghi chú</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-save-note").addEventListener("click", () => {
+        j.review_note = document.getElementById("detail-note-input").value.trim();
+        persistState();
+        renderCatalog();
+        showToast("Đã lưu ghi chú tạp chí", "success");
+      });
+
+      document.getElementById("btn-edit-journal").addEventListener("click", () => {
+        closeDetailModal();
+        openAddModal(j);
+      });
+
+      document.getElementById("btn-delete-journal").addEventListener("click", () => {
+        state.journals = state.journals.filter(item => item.id !== j.id);
+        state.savedIds.delete(j.id);
+        state.compareIds = state.compareIds.filter(cid => cid !== j.id);
+        persistState();
+        populatePublisherFilter();
+        updateKPIs();
+        renderCatalog();
+        closeDetailModal();
+        showToast("Đã xóa tạp chí khỏi danh mục");
+      });
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+    }
+
+    function openAddModal(journalToEdit = null) {
+      document.getElementById("add-modal-heading").textContent = journalToEdit ? "Chỉnh sửa thông tin tạp chí" : "Thêm tạp chí vào danh mục";
+      document.getElementById("f-id").value = journalToEdit ? journalToEdit.id : "";
+      document.getElementById("f-title").value = journalToEdit ? journalToEdit.title : "";
+      document.getElementById("f-issn").value = journalToEdit ? journalToEdit.issn : "";
+      document.getElementById("f-publisher").value = journalToEdit ? journalToEdit.publisher : "";
+      document.getElementById("f-quartile").value = journalToEdit ? journalToEdit.quartile : "Q1";
+      document.getElementById("f-access").value = journalToEdit ? journalToEdit.access_model : "Hybrid";
+      document.getElementById("f-jif").value = journalToEdit && journalToEdit.jif !== null ? journalToEdit.jif : "";
+      document.getElementById("f-sjr").value = journalToEdit && journalToEdit.sjr !== null ? journalToEdit.sjr : "";
+      document.getElementById("f-citescore").value = journalToEdit && journalToEdit.citescore !== null ? journalToEdit.citescore : "";
+      document.getElementById("f-apc").value = journalToEdit && journalToEdit.apc_usd !== null ? journalToEdit.apc_usd : "";
+      document.getElementById("f-desk-days").value = journalToEdit && journalToEdit.desk_days != null ? journalToEdit.desk_days : "";
+      document.getElementById("f-review-days").value = journalToEdit && journalToEdit.review_days != null ? journalToEdit.review_days : "";
+      document.getElementById("f-accept-days").value = journalToEdit && journalToEdit.accept_days != null ? journalToEdit.accept_days : "";
+      document.getElementById("f-pub-days").value = journalToEdit && journalToEdit.pub_days != null ? journalToEdit.pub_days : "";
+      document.getElementById("f-homepage").value = journalToEdit ? (journalToEdit.homepage || "") : "";
+      document.getElementById("f-indexing").value = journalToEdit ? (journalToEdit.indexing || []).join(", ") : "SCIE, Scopus";
+      document.getElementById("f-topics").value = journalToEdit ? (journalToEdit.topics || []).join(", ") : "";
+      document.getElementById("f-note").value = journalToEdit ? (journalToEdit.review_note || "") : "";
+      document.getElementById("add-modal").classList.remove("hidden");
+    }
+
+    function closeAddModal() {
+      document.getElementById("add-modal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 7. LIVE OPENALEX API SEARCH
+    // =========================================================================
+    async function searchOpenAlex() {
+      const q = document.getElementById("openalex-query").value.trim();
+      const statusEl = document.getElementById("openalex-status");
+      const resultsEl = document.getElementById("openalex-results");
+
+      if (!q) {
+        showToast("Vui lòng nhập ISSN hoặc tên tạp chí", "error");
+        return;
+      }
+
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "Đang truy vấn OpenAlex API...";
+      resultsEl.innerHTML = "";
+
+      const isIssn = /^\d{4}-\d{3}[\dXx]$/.test(q);
+      const url = isIssn
+        ? `https://api.openalex.org/sources/issn:${encodeURIComponent(q)}`
+        : `https://api.openalex.org/sources?search=${encodeURIComponent(q)}&filter=type:journal&per-page=4`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const items = isIssn ? [data] : (data.results || []);
+
+        if (items.length === 0) {
+          statusEl.textContent = "Không tìm thấy tạp chí nào khớp trên OpenAlex.";
+          return;
+        }
+        statusEl.textContent = `Tìm thấy ${items.length} kết quả từ OpenAlex API (dữ liệu thời gian thực):`;
+
+        resultsEl.innerHTML = items.map((s, idx) => {
+          const issn = s.issn_l || (s.issn && s.issn[0]) || "N/A";
+          const pub = s.host_organization_name || "Chưa rõ NXB";
+          const hIndex = s.summary_stats ? s.summary_stats.h_index : null;
+          const cited2y = s.summary_stats && s.summary_stats["2yr_mean_citedness"] != null
+            ? Number(s.summary_stats["2yr_mean_citedness"]).toFixed(2)
+            : "—";
+          const accessModel = s.is_oa ? (s.apc_usd === 0 ? "Diamond OA" : "Gold OA") : "Hybrid";
+
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-slate-900">${escapeHtml(s.display_name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(pub)} • ISSN: <span class="font-mono">${escapeHtml(issn)}</span></div>
+                <div class="flex flex-wrap gap-2 mt-2 text-xs">
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-200">2yr Citedness: <strong>${cited2y}</strong></span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-200">h-index: <strong>${hIndex ?? '—'}</strong></span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-200">${escapeHtml(accessModel)}</span>
+                  ${s.apc_usd != null ? `<span class="px-2 py-0.5 rounded bg-white border border-slate-200">APC: $${Number(s.apc_usd).toLocaleString("en-US")}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" data-oa-idx="${idx}" class="btn-add-oa self-start mt-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">
+                + Thêm vào danh mục của tôi
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        resultsEl.querySelectorAll(".btn-add-oa").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const s = items[Number(btn.dataset.oaIdx)];
+            const issn = s.issn_l || (s.issn && s.issn[0]) || "";
+            const existing = state.journals.find(j => j.issn && j.issn === issn);
+            if (existing) {
+              showToast("Tạp chí này đã có trong danh mục!", "info");
+              return;
+            }
+            const newJ = {
+              id: "oa_" + Date.now(),
+              title: s.display_name || "Tạp chí mới",
+              issn: issn || "Chưa rõ",
+              eissn: (s.issn && s.issn[1]) || "",
+              publisher: s.host_organization_name || "Khác",
+              quartile: "Q1",
+              jif: s.summary_stats && s.summary_stats["2yr_mean_citedness"] ? Number(Number(s.summary_stats["2yr_mean_citedness"]).toFixed(1)) : null,
+              sjr: null,
+              citescore: null,
+              h_index: s.summary_stats ? s.summary_stats.h_index : null,
+              desk_days: null,
+              review_days: null,
+              accept_days: null,
+              pub_days: null,
+              access_model: s.is_oa ? (s.apc_usd === 0 ? "Diamond OA" : "Gold OA") : "Hybrid",
+              apc_usd: s.apc_usd ?? null,
+              indexing: s.is_in_doaj ? ["DOAJ", "OpenAlex"] : ["OpenAlex"],
+              topics: (s.topics || []).slice(0, 3).map(t => t.display_name),
+              homepage: s.homepage_url || "",
+              review_note: "Đồng bộ tự động từ OpenAlex API (vui lòng kiểm tra lại hạng Q trên SCImago/JCR)."
+            };
+            state.journals.unshift(newJ);
+            persistState();
+            populatePublisherFilter();
+            updateKPIs();
+            renderCatalog();
+            showToast(`Đã thêm "${newJ.title}" vào danh mục`, "success");
+          });
+        });
+      } catch (err) {
+        statusEl.textContent = "Không thể kết nối OpenAlex API từ môi trường hiện tại (có thể bị giới hạn mạng). Khi chạy trên trình duyệt thường hoặc GitHub Pages, tính năng này sẽ truy vấn trực tiếp.";
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB SWITCHING, IMPORT/EXPORT & EVENT BINDING
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ["catalog", "compare", "analytics", "automation"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("text-slate-600", !active);
+      });
+      document.querySelectorAll(".nav-tab-mobile").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("bg-slate-100", !active);
+      });
+      document.getElementById("mobile-nav").classList.add("hidden");
+
+      if (tabName === "compare") renderCompare();
+      if (tabName === "analytics") renderCharts();
+      if (tabName === "automation") renderCodeTab();
+    }
+
+    function renderCodeTab() {
+      document.getElementById("code-preview").textContent = CODE_SNIPPETS[state.codeTab];
+      document.querySelectorAll(".code-tab-btn").forEach(btn => {
+        const active = btn.dataset.codeTab === state.codeTab;
+        btn.classList.toggle("bg-white", active);
+        btn.classList.toggle("text-indigo-700", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("text-slate-600", !active);
+      });
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Đã sao chép vào bộ nhớ tạm", "success"))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Đã sao chép vào bộ nhớ tạm", "success");
+      } catch (e) {
+        showToast("Không thể sao chép tự động", "error");
+      }
+      ta.remove();
+    }
+
+    function handleCatalogClick(e) {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+
+      if (action === "detail") {
+        openDetailModal(id);
+      } else if (action === "save") {
+        if (state.savedIds.has(id)) {
+          state.savedIds.delete(id);
+          showToast("Đã bỏ khỏi danh sách quan tâm");
+        } else {
+          state.savedIds.add(id);
+          showToast("Đã lưu vào danh sách quan tâm", "success");
+        }
+        persistState();
+        updateKPIs();
+        renderCatalog();
+      } else if (action === "compare") {
+        const idx = state.compareIds.indexOf(id);
+        if (idx >= 0) {
+          state.compareIds.splice(idx, 1);
+        } else {
+          if (state.compareIds.length >= 3) {
+            showToast("Chỉ có thể so sánh tối đa 3 tạp chí cùng lúc", "error");
+            return;
+          }
+          state.compareIds.push(id);
+        }
+        updateKPIs();
+        renderCatalog();
+        if (state.activeTab === "compare") renderCompare();
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      // Tự động tải dữ liệu mới nhất do GitHub Actions cập nhật trên GitHub Pages
+      fetch('./data/journals.json', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(remote => {
+          if (remote && Array.isArray(remote.journals) && remote.journals.length > 0) {
+            const hasLocal = (() => { try { return !!localStorage.getItem(STORAGE_KEY_JOURNALS); } catch(e) { return false; } })();
+            if (!hasLocal) {
+              state.journals = remote.journals;
+            }
+            if (remote.last_updated) state.lastUpdated = remote.last_updated;
+            populatePublisherFilter();
+            updateKPIs();
+            renderCatalog();
+          }
+        })
+        .catch(() => {});
+      populatePublisherFilter();
+      updateKPIs();
+      renderCatalog();
+      renderCodeTab();
+
+      // Nav tabs
+      document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById("btn-mobile-menu").addEventListener("click", () => {
+        document.getElementById("mobile-nav").classList.toggle("hidden");
+      });
+
+      // Filters
+      document.getElementById("search-input").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById("filter-quartile").addEventListener("change", e => {
+        state.quartile = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById("filter-access").addEventListener("change", e => {
+        state.access = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById("filter-publisher").addEventListener("change", e => {
+        state.publisher = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById("sort-by").addEventListener("change", e => {
+        state.sortBy = e.target.value;
+        renderCatalog();
+      });
+
+      document.getElementById("btn-toggle-saved").addEventListener("click", e => {
+        state.onlySaved = !state.onlySaved;
+        e.currentTarget.classList.toggle("bg-rose-50", state.onlySaved);
+        e.currentTarget.classList.toggle("border-rose-300", state.onlySaved);
+        e.currentTarget.classList.toggle("text-rose-700", state.onlySaved);
+        renderCatalog();
+      });
+
+      document.getElementById("btn-toggle-free").addEventListener("click", e => {
+        state.onlyFreeOption = !state.onlyFreeOption;
+        e.currentTarget.classList.toggle("bg-teal-50", state.onlyFreeOption);
+        e.currentTarget.classList.toggle("border-teal-300", state.onlyFreeOption);
+        e.currentTarget.classList.toggle("text-teal-700", state.onlyFreeOption);
+        renderCatalog();
+      });
+
+      document.getElementById("btn-reset-filters").addEventListener("click", () => {
+        state.search = "";
+        state.quartile = "ALL";
+        state.access = "ALL";
+        state.publisher = "ALL";
+        state.sortBy = "jif_desc";
+        state.onlySaved = false;
+        state.onlyFreeOption = false;
+        document.getElementById("search-input").value = "";
+        document.getElementById("filter-quartile").value = "ALL";
+        document.getElementById("filter-access").value = "ALL";
+        document.getElementById("filter-publisher").value = "ALL";
+        document.getElementById("sort-by").value = "jif_desc";
+        document.getElementById("btn-toggle-saved").classList.remove("bg-rose-50", "border-rose-300", "text-rose-700");
+        document.getElementById("btn-toggle-free").classList.remove("bg-teal-50", "border-teal-300", "text-teal-700");
+        renderCatalog();
+      });
+
+      // View mode toggle
+      document.getElementById("btn-view-grid").addEventListener("click", () => {
+        state.viewMode = "grid";
+        document.getElementById("btn-view-grid").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700 flex items-center gap-1";
+        document.getElementById("btn-view-table").className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1";
+        renderCatalog();
+      });
+      document.getElementById("btn-view-table").addEventListener("click", () => {
+        state.viewMode = "table";
+        document.getElementById("btn-view-table").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700 flex items-center gap-1";
+        document.getElementById("btn-view-grid").className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1";
+        renderCatalog();
+      });
+
+      // Delegated clicks on catalog & compare
+      document.getElementById("catalog-grid").addEventListener("click", handleCatalogClick);
+      document.getElementById("catalog-table-body").addEventListener("click", handleCatalogClick);
+      document.getElementById("compare-container").addEventListener("click", handleCatalogClick);
+
+      document.getElementById("btn-clear-compare").addEventListener("click", () => {
+        state.compareIds = [];
+        updateKPIs();
+        renderCompare();
+        renderCatalog();
+      });
+
+      // Analytics toggle
+      document.getElementById("btn-chart-access").addEventListener("click", () => {
+        state.chartDoughnutMode = "access";
+        document.getElementById("btn-chart-access").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700";
+        document.getElementById("btn-chart-pub").className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600";
+        renderCharts();
+      });
+      document.getElementById("btn-chart-pub").addEventListener("click", () => {
+        state.chartDoughnutMode = "publisher";
+        document.getElementById("btn-chart-pub").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-indigo-700";
+        document.getElementById("btn-chart-access").className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600";
+        renderCharts();
+      });
+
+      // Modals
+      document.getElementById("btn-close-detail").addEventListener("click", closeDetailModal);
+      document.getElementById("detail-modal").addEventListener("click", e => {
+        if (e.target.id === "detail-modal") closeDetailModal();
+      });
+      document.getElementById("btn-open-add").addEventListener("click", () => openAddModal());
+      document.getElementById("btn-close-add").addEventListener("click", closeAddModal);
+      document.getElementById("btn-cancel-add").addEventListener("click", closeAddModal);
+      document.getElementById("add-modal").addEventListener("click", e => {
+        if (e.target.id === "add-modal") closeAddModal();
+      });
+
+      document.getElementById("add-journal-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const editId = document.getElementById("f-id").value;
+        const payload = {
+          id: editId || "custom_" + Date.now(),
+          title: document.getElementById("f-title").value.trim(),
+          issn: document.getElementById("f-issn").value.trim(),
+          eissn: "",
+          publisher: document.getElementById("f-publisher").value.trim(),
+          quartile: document.getElementById("f-quartile").value,
+          access_model: document.getElementById("f-access").value,
+          jif: document.getElementById("f-jif").value !== "" ? Number(document.getElementById("f-jif").value) : null,
+          sjr: document.getElementById("f-sjr").value !== "" ? Number(document.getElementById("f-sjr").value) : null,
+          citescore: document.getElementById("f-citescore").value !== "" ? Number(document.getElementById("f-citescore").value) : null,
+          h_index: null,
+          desk_days: document.getElementById("f-desk-days").value !== "" ? Number(document.getElementById("f-desk-days").value) : null,
+          review_days: document.getElementById("f-review-days").value !== "" ? Number(document.getElementById("f-review-days").value) : null,
+          accept_days: document.getElementById("f-accept-days").value !== "" ? Number(document.getElementById("f-accept-days").value) : null,
+          pub_days: document.getElementById("f-pub-days").value !== "" ? Number(document.getElementById("f-pub-days").value) : null,
+          apc_usd: document.getElementById("f-apc").value !== "" ? Number(document.getElementById("f-apc").value) : null,
+          homepage: document.getElementById("f-homepage").value.trim(),
+          indexing: document.getElementById("f-indexing").value.split(",").map(s => s.trim()).filter(Boolean),
+          topics: document.getElementById("f-topics").value.split(",").map(s => s.trim()).filter(Boolean),
+          review_note: document.getElementById("f-note").value.trim()
+        };
+
+        if (editId) {
+          const idx = state.journals.findIndex(j => j.id === editId);
+          if (idx >= 0) {
+            payload.eissn = state.journals[idx].eissn || "";
+            payload.h_index = state.journals[idx].h_index ?? null;
+            state.journals[idx] = payload;
+          }
+          showToast("Đã cập nhật thông tin tạp chí", "success");
+        } else {
+          state.journals.unshift(payload);
+          showToast("Đã thêm tạp chí mới vào danh mục", "success");
+        }
+
+        persistState();
+        populatePublisherFilter();
+        updateKPIs();
+        renderCatalog();
+        closeAddModal();
+      });
+
+      // Import / Export
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const out = { last_updated: new Date().toISOString().slice(0, 10), journals: state.journals };
+        downloadFile(JSON.stringify(out, null, 2), "journals.json", "application/json");
+        showToast("Đã tải xuống journals.json", "success");
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const headers = ["Title", "ISSN", "Publisher", "Quartile", "JIF", "SJR", "CiteScore", "Desk_Days", "Review_Days", "Accept_Days", "Online_Days", "AccessModel", "APC_USD", "Indexing", "Homepage"];
+        const lines = [headers.join(",")];
+        state.journals.forEach(j => {
+          const row = [
+            j.title, j.issn, j.publisher, j.quartile, j.jif ?? "", j.sjr ?? "", j.citescore ?? "",
+            j.desk_days ?? "", j.review_days ?? "", j.accept_days ?? "", j.pub_days ?? "",
+            j.access_model, j.apc_usd ?? "", (j.indexing || []).join("; "), j.homepage || ""
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+          lines.push(row.join(","));
+        });
+        downloadFile("\uFEFF" + lines.join("\n"), "journals.csv", "text/csv;charset=utf-8");
+        showToast("Đã tải xuống journals.csv", "success");
+      });
+
+      document.getElementById("input-import-json").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const arr = Array.isArray(parsed) ? parsed : parsed.journals;
+            if (!Array.isArray(arr) || arr.length === 0) throw new Error("Invalid format");
+            state.journals = arr;
+            if (parsed.last_updated) state.lastUpdated = parsed.last_updated;
+            persistState();
+            populatePublisherFilter();
+            updateKPIs();
+            renderCatalog();
+            showToast(`Đã nhập thành công ${arr.length} tạp chí`, "success");
+          } catch (err) {
+            showToast("File JSON không đúng định dạng journals.json", "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // OpenAlex & Code tabs
+      document.getElementById("btn-openalex-search").addEventListener("click", searchOpenAlex);
+      document.getElementById("openalex-query").addEventListener("keydown", e => {
+        if (e.key === "Enter") searchOpenAlex();
+      });
+
+      document.querySelectorAll(".code-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.codeTab = btn.dataset.codeTab;
+          renderCodeTab();
+        });
+      });
+      document.getElementById("btn-copy-code").addEventListener("click", () => {
+        copyText(CODE_SNIPPETS[state.codeTab]);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

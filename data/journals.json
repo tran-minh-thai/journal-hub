@@ -1,0 +1,332 @@
+{
+  "last_updated": "2026-12-08",
+  "source": "JCR 2025/2026, SCImago, Publisher Turnaround Insights, OpenAlex (CC0)",
+  "journals": [
+    {
+      "id": "eswa",
+      "title": "Expert Systems with Applications",
+      "issn": "0957-4174",
+      "eissn": "1873-6793",
+      "publisher": "Elsevier",
+      "quartile": "Q1",
+      "jif": 9.4,
+      "sjr": 1.939,
+      "citescore": 17.0,
+      "h_index": 315,
+      "desk_days": 5,
+      "review_days": 62,
+      "accept_days": 147,
+      "pub_days": 7,
+      "access_model": "Hybrid",
+      "apc_usd": 3500,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Artificial Intelligence",
+        "Data Mining",
+        "Expert Systems",
+        "Optimization"
+      ],
+      "homepage": "https://www.journals.elsevier.com/expert-systems-with-applications",
+      "review_note": "Median submission-to-acceptance ~88 ngày (publisher-reported); Q1 ở cả 3 danh mục Scopus."
+    },
+    {
+      "id": "tkde",
+      "title": "IEEE Transactions on Knowledge and Data Engineering",
+      "issn": "1041-4347",
+      "eissn": "1558-2191",
+      "publisher": "IEEE",
+      "quartile": "Q1",
+      "jif": 11.6,
+      "sjr": 3.025,
+      "citescore": null,
+      "h_index": 233,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": null,
+      "pub_days": null,
+      "access_model": "Hybrid",
+      "apc_usd": null,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Knowledge Engineering",
+        "Data Mining",
+        "Database Systems",
+        "Big Data"
+      ],
+      "homepage": "https://www.computer.org/tkde",
+      "review_note": "Tạp chí hàng đầu của IEEE Computer Society; Regular paper tối đa 14 trang 2 cột (IEEE CS template)."
+    },
+    {
+      "id": "eaai",
+      "title": "Engineering Applications of Artificial Intelligence",
+      "issn": "0952-1976",
+      "eissn": "",
+      "publisher": "Elsevier",
+      "quartile": "Q1",
+      "jif": 9.0,
+      "sjr": 1.782,
+      "citescore": null,
+      "h_index": 169,
+      "desk_days": 27,
+      "review_days": 85,
+      "accept_days": 207,
+      "pub_days": 11,
+      "access_model": "Hybrid",
+      "apc_usd": null,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Artificial Intelligence",
+        "Control & Systems",
+        "Industrial AI"
+      ],
+      "homepage": "",
+      "review_note": "Q1 tại AI, Control & Systems Engineering và Electrical & Electronic Engineering."
+    },
+    {
+      "id": "kbs",
+      "title": "Knowledge-Based Systems",
+      "issn": "0950-7051",
+      "eissn": "",
+      "publisher": "Elsevier",
+      "quartile": "Q1",
+      "jif": 8.0,
+      "sjr": 1.753,
+      "citescore": null,
+      "h_index": null,
+      "desk_days": 7,
+      "review_days": 58,
+      "accept_days": 165,
+      "pub_days": 5,
+      "access_model": "Hybrid",
+      "apc_usd": 3430,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Knowledge Engineering",
+        "Artificial Intelligence",
+        "Decision Systems"
+      ],
+      "homepage": "",
+      "review_note": "Single-anonymized peer review; chọn Subscription (miễn phí tác giả) hoặc Gold OA ($3,430)."
+    },
+    {
+      "id": "asoc",
+      "title": "Applied Soft Computing",
+      "issn": "1568-4946",
+      "eissn": "",
+      "publisher": "Elsevier",
+      "quartile": "Q1",
+      "jif": 7.8,
+      "sjr": 1.456,
+      "citescore": null,
+      "h_index": null,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": null,
+      "pub_days": null,
+      "access_model": "Hybrid",
+      "apc_usd": 3730,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Soft Computing",
+        "Evolutionary Algorithms",
+        "Machine Learning"
+      ],
+      "homepage": "",
+      "review_note": "Tạp chí uy tín về Soft Computing, tối ưu hóa và thuật toán học máy ứng dụng."
+    },
+    {
+      "id": "jmlr",
+      "title": "Journal of Machine Learning Research",
+      "issn": "1532-4435",
+      "eissn": "1533-7928",
+      "publisher": "Microtome Publishing",
+      "quartile": "Q1",
+      "jif": 6.8,
+      "sjr": 1.997,
+      "citescore": null,
+      "h_index": 132,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": null,
+      "pub_days": null,
+      "access_model": "Diamond OA",
+      "apc_usd": 0,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Machine Learning",
+        "Artificial Intelligence",
+        "Statistical Learning"
+      ],
+      "homepage": "https://www.jmlr.org/",
+      "review_note": "Diamond Open Access — miễn phí hoàn toàn cho cả tác giả ($0 APC) và người đọc."
+    },
+    {
+      "id": "ins",
+      "title": "Information Sciences",
+      "issn": "0020-0255",
+      "eissn": "1872-6291",
+      "publisher": "Elsevier",
+      "quartile": "Q1",
+      "jif": 6.0,
+      "sjr": 1.507,
+      "citescore": 14.6,
+      "h_index": 255,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": null,
+      "pub_days": 9,
+      "access_model": "Hybrid",
+      "apc_usd": null,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Information Systems",
+        "Data Mining",
+        "Artificial Intelligence",
+        "Theoretical CS"
+      ],
+      "homepage": "",
+      "review_note": "Q1 ở 6 danh mục Scopus (AI, CS Applications, Information Systems, Software...)."
+    },
+    {
+      "id": "dmkd",
+      "title": "Data Mining and Knowledge Discovery",
+      "issn": "1384-5810",
+      "eissn": "1573-756X",
+      "publisher": "Springer",
+      "quartile": "Q1",
+      "jif": 5.5,
+      "sjr": 1.2,
+      "citescore": 9.7,
+      "h_index": 131,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": 273,
+      "pub_days": null,
+      "access_model": "Hybrid",
+      "apc_usd": 3190,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Data Mining",
+        "Knowledge Discovery",
+        "Pattern Mining",
+        "Information Systems"
+      ],
+      "homepage": "",
+      "review_note": "Chuyên sâu về khai phá dữ liệu (DMKD); hỗ trợ chuẩn LaTeX template của Springer."
+    },
+    {
+      "id": "ieee-access",
+      "title": "IEEE Access",
+      "issn": "2169-3536",
+      "eissn": "2169-3536",
+      "publisher": "IEEE",
+      "quartile": "Q1",
+      "jif": 4.2,
+      "sjr": null,
+      "citescore": 9.3,
+      "h_index": null,
+      "desk_days": null,
+      "review_days": 28,
+      "accept_days": 28,
+      "pub_days": 3,
+      "access_model": "Gold OA",
+      "apc_usd": 2075,
+      "indexing": [
+        "SCIE",
+        "Scopus",
+        "DOAJ"
+      ],
+      "topics": [
+        "Multidisciplinary Engineering",
+        "Computer Science",
+        "Artificial Intelligence"
+      ],
+      "homepage": "https://ieeeaccess.ieee.org/",
+      "review_note": "Tạp chí đa ngành hoàn toàn Open Access (Gold OA), xuất bản liên tục."
+    },
+    {
+      "id": "kais",
+      "title": "Knowledge and Information Systems",
+      "issn": "0219-1377",
+      "eissn": "0219-3116",
+      "publisher": "Springer",
+      "quartile": "Q1",
+      "jif": 3.6,
+      "sjr": 0.869,
+      "citescore": 7.1,
+      "h_index": 106,
+      "desk_days": null,
+      "review_days": null,
+      "accept_days": null,
+      "pub_days": null,
+      "access_model": "Hybrid",
+      "apc_usd": null,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Data Mining",
+        "Information Systems",
+        "Machine Learning",
+        "Information Retrieval"
+      ],
+      "homepage": "https://www.springer.com/journal/10115",
+      "review_note": "Q1 ở Information Systems và Q2 ở Artificial Intelligence (KAIS)."
+    },
+    {
+      "id": "apin",
+      "title": "Applied Intelligence",
+      "issn": "0924-669X",
+      "eissn": "1573-7497",
+      "publisher": "Springer",
+      "quartile": "Q2",
+      "jif": 3.5,
+      "sjr": 0.889,
+      "citescore": null,
+      "h_index": 119,
+      "desk_days": 45,
+      "review_days": null,
+      "accept_days": 247,
+      "pub_days": 27,
+      "access_model": "Hybrid",
+      "apc_usd": 3190,
+      "indexing": [
+        "SCIE",
+        "Scopus"
+      ],
+      "topics": [
+        "Artificial Intelligence",
+        "Data Mining",
+        "Pattern Recognition",
+        "Neural Networks"
+      ],
+      "homepage": "https://www.springer.com/journal/10489",
+      "review_note": "Q2 Scopus trong Artificial Intelligence; phù hợp nghiên cứu AI ứng dụng & khai phá dữ liệu."
+    }
+  ]
+}
