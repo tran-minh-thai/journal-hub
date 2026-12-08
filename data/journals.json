@@ -12,7 +12,7 @@
       "jif": 9.4,
       "sjr": 1.939,
       "citescore": 17.0,
-      "h_index": 315,
+      "h_index": 395,
       "desk_days": 5,
       "review_days": 62,
       "accept_days": 147,
@@ -30,7 +30,8 @@
         "Optimization"
       ],
       "homepage": "https://www.journals.elsevier.com/expert-systems-with-applications",
-      "review_note": "Median submission-to-acceptance ~88 ngày (publisher-reported); Q1 ở cả 3 danh mục Scopus."
+      "review_note": "Median submission-to-acceptance ~88 ngày (publisher-reported); Q1 ở cả 3 danh mục Scopus.",
+      "openalex_2yr_citedness": 13.28
     },
     {
       "id": "tkde",
@@ -42,13 +43,13 @@
       "jif": 11.6,
       "sjr": 3.025,
       "citescore": null,
-      "h_index": 233,
+      "h_index": 299,
       "desk_days": null,
       "review_days": null,
       "accept_days": null,
       "pub_days": null,
       "access_model": "Hybrid",
-      "apc_usd": null,
+      "apc_usd": 2645,
       "indexing": [
         "SCIE",
         "Scopus"
@@ -60,7 +61,8 @@
         "Big Data"
       ],
       "homepage": "https://www.computer.org/tkde",
-      "review_note": "Tạp chí hàng đầu của IEEE Computer Society; Regular paper tối đa 14 trang 2 cột (IEEE CS template)."
+      "review_note": "Tạp chí hàng đầu của IEEE Computer Society; Regular paper tối đa 14 trang 2 cột (IEEE CS template).",
+      "openalex_2yr_citedness": 15.6
     },
     {
       "id": "eaai",
@@ -72,13 +74,13 @@
       "jif": 9.0,
       "sjr": 1.782,
       "citescore": null,
-      "h_index": 169,
+      "h_index": 206,
       "desk_days": 27,
       "review_days": 85,
       "accept_days": 207,
       "pub_days": 11,
       "access_model": "Hybrid",
-      "apc_usd": null,
+      "apc_usd": 3200,
       "indexing": [
         "SCIE",
         "Scopus"
@@ -88,8 +90,9 @@
         "Control & Systems",
         "Industrial AI"
       ],
-      "homepage": "",
-      "review_note": "Q1 tại AI, Control & Systems Engineering và Electrical & Electronic Engineering."
+      "homepage": "https://www.journals.elsevier.com/engineering-applications-of-artificial-intelligence",
+      "review_note": "Q1 tại AI, Control & Systems Engineering và Electrical & Electronic Engineering.",
+      "openalex_2yr_citedness": 12.14
     },
     {
       "id": "kbs",
@@ -101,7 +104,7 @@
       "jif": 8.0,
       "sjr": 1.753,
       "citescore": null,
-      "h_index": null,
+      "h_index": 241,
       "desk_days": 7,
       "review_days": 58,
       "accept_days": 165,
@@ -117,8 +120,9 @@
         "Artificial Intelligence",
         "Decision Systems"
       ],
-      "homepage": "",
-      "review_note": "Single-anonymized peer review; chọn Subscription (miễn phí tác giả) hoặc Gold OA ($3,430)."
+      "homepage": "https://www.journals.elsevier.com/knowledge-based-systems",
+      "review_note": "Single-anonymized peer review; chọn Subscription (miễn phí tác giả) hoặc Gold OA ($3,430).",
+      "openalex_2yr_citedness": 10.55
     },
     {
       "id": "asoc",
@@ -130,7 +134,7 @@
       "jif": 7.8,
       "sjr": 1.456,
       "citescore": null,
-      "h_index": null,
+      "h_index": 254,
       "desk_days": null,
       "review_days": null,
       "accept_days": null,
@@ -146,8 +150,9 @@
         "Evolutionary Algorithms",
         "Machine Learning"
       ],
-      "homepage": "",
-      "review_note": "Tạp chí uy tín về Soft Computing, tối ưu hóa và thuật toán học máy ứng dụng."
+      "homepage": "https://www.journals.elsevier.com/applied-soft-computing",
+      "review_note": "Tạp chí uy tín về Soft Computing, tối ưu hóa và thuật toán học máy ứng dụng.",
+      "openalex_2yr_citedness": 10.41
     },
     {
       "id": "jmlr",
@@ -159,12 +164,12 @@
       "jif": 6.8,
       "sjr": 1.997,
       "citescore": null,
-      "h_index": 132,
+      "h_index": 251,
       "desk_days": null,
       "review_days": null,
       "accept_days": null,
       "pub_days": null,
-      "access_model": "Diamond OA",
+      "access_model": "Gold OA",
       "apc_usd": 0,
       "indexing": [
         "SCIE",
@@ -176,7 +181,8 @@
         "Statistical Learning"
       ],
       "homepage": "https://www.jmlr.org/",
-      "review_note": "Diamond Open Access — miễn phí hoàn toàn cho cả tác giả ($0 APC) và người đọc."
+      "review_note": "Diamond Open Access — miễn phí hoàn toàn cho cả tác giả ($0 APC) và người đọc.",
+      "openalex_2yr_citedness": 8.5
     },
     {
       "id": "ins",
@@ -188,13 +194,13 @@
       "jif": 6.0,
       "sjr": 1.507,
       "citescore": 14.6,
-      "h_index": 255,
+      "h_index": 301,
       "desk_days": null,
       "review_days": null,
       "accept_days": null,
       "pub_days": 9,
       "access_model": "Hybrid",
-      "apc_usd": null,
+      "apc_usd": 3200,
       "indexing": [
         "SCIE",
         "Scopus"
@@ -205,8 +211,9 @@
         "Artificial Intelligence",
         "Theoretical CS"
       ],
-      "homepage": "",
-      "review_note": "Q1 ở 6 danh mục Scopus (AI, CS Applications, Information Systems, Software...)."
+      "homepage": "https://www.journals.elsevier.com/information-sciences",
+      "review_note": "Q1 ở 6 danh mục Scopus (AI, CS Applications, Information Systems, Software...).",
+      "openalex_2yr_citedness": 7.5
     },
     {
       "id": "dmkd",
@@ -218,7 +225,7 @@
       "jif": 5.5,
       "sjr": 1.2,
       "citescore": 9.7,
-      "h_index": 131,
+      "h_index": 157,
       "desk_days": null,
       "review_days": null,
       "accept_days": 273,
@@ -235,8 +242,9 @@
         "Pattern Mining",
         "Information Systems"
       ],
-      "homepage": "",
-      "review_note": "Chuyên sâu về khai phá dữ liệu (DMKD); hỗ trợ chuẩn LaTeX template của Springer."
+      "homepage": "http://www.springer.com/computer/database+management+&+information+retrieval/journal/10618",
+      "review_note": "Chuyên sâu về khai phá dữ liệu (DMKD); hỗ trợ chuẩn LaTeX template của Springer.",
+      "openalex_2yr_citedness": 9.88
     },
     {
       "id": "ieee-access",
@@ -248,7 +256,7 @@
       "jif": 4.2,
       "sjr": null,
       "citescore": 9.3,
-      "h_index": null,
+      "h_index": 440,
       "desk_days": null,
       "review_days": 28,
       "accept_days": 28,
@@ -266,7 +274,8 @@
         "Artificial Intelligence"
       ],
       "homepage": "https://ieeeaccess.ieee.org/",
-      "review_note": "Tạp chí đa ngành hoàn toàn Open Access (Gold OA), xuất bản liên tục."
+      "review_note": "Tạp chí đa ngành hoàn toàn Open Access (Gold OA), xuất bản liên tục.",
+      "openalex_2yr_citedness": 8.55
     },
     {
       "id": "kais",
@@ -278,13 +287,13 @@
       "jif": 3.6,
       "sjr": 0.869,
       "citescore": 7.1,
-      "h_index": 106,
+      "h_index": 138,
       "desk_days": null,
       "review_days": null,
       "accept_days": null,
       "pub_days": null,
       "access_model": "Hybrid",
-      "apc_usd": null,
+      "apc_usd": 3190,
       "indexing": [
         "SCIE",
         "Scopus"
@@ -296,7 +305,8 @@
         "Information Retrieval"
       ],
       "homepage": "https://www.springer.com/journal/10115",
-      "review_note": "Q1 ở Information Systems và Q2 ở Artificial Intelligence (KAIS)."
+      "review_note": "Q1 ở Information Systems và Q2 ở Artificial Intelligence (KAIS).",
+      "openalex_2yr_citedness": 6.8
     },
     {
       "id": "apin",
@@ -308,7 +318,7 @@
       "jif": 3.5,
       "sjr": 0.889,
       "citescore": null,
-      "h_index": 119,
+      "h_index": 143,
       "desk_days": 45,
       "review_days": null,
       "accept_days": 247,
@@ -326,7 +336,8 @@
         "Neural Networks"
       ],
       "homepage": "https://www.springer.com/journal/10489",
-      "review_note": "Q2 Scopus trong Artificial Intelligence; phù hợp nghiên cứu AI ứng dụng & khai phá dữ liệu."
+      "review_note": "Q2 Scopus trong Artificial Intelligence; phù hợp nghiên cứu AI ứng dụng & khai phá dữ liệu.",
+      "openalex_2yr_citedness": 4.84
     }
   ]
 }
